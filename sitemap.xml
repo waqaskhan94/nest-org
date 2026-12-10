@@ -432,9 +432,21 @@
   </url>
   <url>
     <loc>https://nestislamabad.com/blog</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nestislamabad.com/blog/aba-centre-islamabad</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nestislamabad.com/blog/nest-international-school-online-sessions</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://nestislamabad.com/blog/early-signs-autism-toddlers</loc>
