@@ -1,4 +1,64 @@
 <div class="modal-overlay" id="enrollModal">
+  <style>
+  /* Compact enrollment form for laptop/desktop screens: fits the window without scrolling.
+     Lives in the partial so it applies on every page that loads the form. */
+  @media (min-width:601px){
+    #enrollModal{align-items:center;padding:0.5rem}
+    #enrollModal .modal{max-width:640px;max-height:calc(100vh - 1rem);max-height:calc(100dvh - 1rem);border-radius:20px}
+    #enrollModal .modal-header{padding:0.55rem 2rem 0.5rem;border-radius:20px 20px 0 0}
+    #enrollModal .modal-close{top:0.6rem;right:0.75rem;width:30px;height:30px;font-size:0.95rem}
+    #enrollModal .modal-icon-3d{width:36px;height:36px;border-radius:10px;margin-bottom:0.15rem}
+    #enrollModal .modal-icon-3d img{border-radius:10px!important}
+    #enrollModal .modal-title{font-size:1.05rem;margin-bottom:0.05rem;line-height:1.2}
+    #enrollModal .modal-sub-txt{font-size:0.72rem;line-height:1.3}
+    #enrollModal .modal-steps{margin-top:0.35rem}
+    #enrollModal .step-dot{height:5px}
+    #enrollModal .modal-body{padding:0.75rem 1.4rem 0.8rem;max-height:none;flex:1 1 auto;min-height:0}
+    #enrollModal .step-title{font-size:0.98rem;margin-bottom:0.05rem}
+    #enrollModal .step-title .icon-3d.sm{width:28px;height:28px;border-radius:8px}
+    #enrollModal .step-title .icon-3d.sm svg{width:15px;height:15px}
+    #enrollModal .step-desc{font-size:0.74rem;margin-bottom:0.6rem}
+    #enrollModal .form-row{gap:0.65rem;margin-bottom:0.45rem}
+    #enrollModal .form-row .form-group{margin-bottom:0}
+    #enrollModal .form-group{margin-bottom:0.45rem}
+    #enrollModal .form-group label{font-size:0.75rem;margin-bottom:0.2rem}
+    #enrollModal .form-group input,#enrollModal .form-group select,#enrollModal .form-group textarea,
+    #enrollModal .cs-dd-btn,#enrollModal .cs-dp-btn,#enrollModal .cs-dp-input{padding-top:0.42rem;padding-bottom:0.42rem;font-size:0.86rem;border-radius:9px;line-height:1.35}
+    #enrollModal .form-group textarea{min-height:52px}
+    #enrollModal .form-group .err-msg{font-size:0.72rem;margin-top:2px}
+    #enrollModal .check-group{gap:0.38rem;margin-top:0.15rem}
+    #enrollModal .check-item{padding:0.36rem 0.7rem;gap:8px;font-size:0.82rem;border-radius:9px}
+    #enrollModal .check-item .icon-3d.xs{width:19px;height:19px}
+    #enrollModal .radio-group{gap:0.5rem;margin-top:0.2rem}
+    #enrollModal .radio-item{padding:0.38rem 0.95rem;font-size:0.8rem}
+    #enrollModal .info-box{padding:0.6rem 0.85rem;margin-bottom:0.7rem}
+    #enrollModal .info-box p{font-size:0.78rem;line-height:1.45}
+    #enrollModal .summary-box{padding:0.7rem 1rem;margin-bottom:0.6rem;border-radius:14px}
+    #enrollModal .summary-title{font-size:0.92rem;margin-bottom:0.3rem}
+    #enrollModal .summary-row{padding:0.22rem 0;font-size:0.8rem;line-height:1.3}
+    #enrollModal #step-4 .form-group{margin-bottom:0}
+    #enrollModal #consentItem{font-size:0.8rem}
+    #enrollModal .modal-footer{padding:0.5rem 1.4rem;border-radius:0 0 20px 20px}
+    #enrollModal .btn-back,#enrollModal .btn-fnext,#enrollModal .btn-fsubmit{padding:0.5rem 1.2rem;font-size:0.86rem}
+    #enrollModal .success-screen.show{min-height:240px}
+  }
+  /* Short laptop screens (e.g. 1366x768 with browser bars, or 125% Windows scaling) */
+  @media (min-width:601px) and (max-height:680px){
+    #enrollModal .modal-sub-txt{display:none}
+    #enrollModal .modal-icon-3d{width:30px;height:30px}
+    #enrollModal .step-desc{margin-bottom:0.45rem}
+    #enrollModal .form-row{margin-bottom:0.35rem}
+    #enrollModal .form-group{margin-bottom:0.35rem}
+    #enrollModal .check-item{padding:0.3rem 0.65rem}
+    #enrollModal .summary-row{padding:0.16rem 0}
+    #enrollModal .info-box{margin-bottom:0.5rem}
+  }
+  /* Very short windows: drop the header logo so every step still fits */
+  @media (min-width:601px) and (max-height:620px){
+    #enrollModal .modal-icon-3d{display:none}
+    #enrollModal .modal-header{padding-top:0.6rem}
+  }
+  </style>
   <div class="modal">
     <div class="modal-header">
       <button class="modal-close" onclick="closeEnrollModal()">&#x2715;</button>
