@@ -2,11 +2,31 @@
 <html lang="en">
 <head>
 <script>
+/* Queue an "Enroll" click made before the page's main script has loaded */
+window.openEnrollModal=window.openEnrollModal||function(){window._nestEnrollQueued=1;};
+window.enrollFromMenu=window.enrollFromMenu||function(){window._nestEnrollQueued=1;};
+/* Fetch a modal fragment with retries (clean URL avoids the .html -> clean 308 redirect) */
+function _nestFetchPartial(url){
+  var tries=0;
+  function load(){
+    tries++;
+    return fetch(url).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
+      .catch(function(err){ if(tries<3) return new Promise(function(res){ setTimeout(res,700*tries); }).then(load); throw err; });
+  }
+  return load();
+}
+function _nestPartialFailed(what,err){
+  console.error('Failed to load '+what,err);
+  if(typeof gtag==='function') gtag('event','form_load_error',{event_category:'forms',event_label:what+': '+String(err&&err.message||err)});
+  alert('Sorry, the '+what+' could not load. Please check your internet connection and try again, or message us on WhatsApp: +92 315 6289892');
+}
+</script>
+<script>
 var _nestGuideModalLoading=null;
 function _nestEnsureGuideModal(){
   if(document.getElementById('guideDownloadModal')) return Promise.resolve();
   if(_nestGuideModalLoading) return _nestGuideModalLoading;
-  _nestGuideModalLoading=fetch('/partials/guide-download-modal.html').then(function(r){return r.text();}).then(function(html){
+  _nestGuideModalLoading=_nestFetchPartial('/partials/guide-download-modal').then(function(html){
     var wrap=document.createElement('div'); wrap.innerHTML=html;
     document.body.appendChild(wrap.firstElementChild);
     var gName=document.getElementById('guideName');
@@ -27,7 +47,7 @@ function _nestEnsureGuideModal(){
         var e=document.getElementById('guidePhoneErr'); if(e) e.style.display='none';
       }
     });
-  }).catch(function(err){ console.error('Failed to load guide download form',err); });
+  }).catch(function(err){ _nestGuideModalLoading=null; _nestPartialFailed('download form',err); throw err; });
   return _nestGuideModalLoading;
 }
 function openGuideModal(){
@@ -106,7 +126,7 @@ var _nestChecklistModalLoading=null;
 function _nestEnsureChecklistModal(){
   if(document.getElementById('checklistDownloadModal')) return Promise.resolve();
   if(_nestChecklistModalLoading) return _nestChecklistModalLoading;
-  _nestChecklistModalLoading=fetch('/partials/checklist-download-modal.html').then(function(r){return r.text();}).then(function(html){
+  _nestChecklistModalLoading=_nestFetchPartial('/partials/checklist-download-modal').then(function(html){
     var wrap=document.createElement('div'); wrap.innerHTML=html;
     document.body.appendChild(wrap.firstElementChild);
     var cName=document.getElementById('checklistName');
@@ -127,7 +147,7 @@ function _nestEnsureChecklistModal(){
         var e=document.getElementById('checklistPhoneErr'); if(e) e.style.display='none';
       }
     });
-  }).catch(function(err){ console.error('Failed to load checklist download form',err); });
+  }).catch(function(err){ _nestChecklistModalLoading=null; _nestPartialFailed('download form',err); throw err; });
   return _nestChecklistModalLoading;
 }
 function openChecklistModal(){
@@ -1549,15 +1569,48 @@ var _nestModalLoading=null;
 function _nestEnsureModal(){
   if(document.getElementById('enrollModal')) return Promise.resolve();
   if(_nestModalLoading) return _nestModalLoading;
-  _nestModalLoading=fetch('/partials/enroll-modal.html').then(function(r){return r.text();}).then(function(html){
-    var wrap=document.createElement('div'); wrap.innerHTML=html;
-    document.body.appendChild(wrap.firstElementChild);
-    _nestWireEnrollFormListeners();
-  }).catch(function(err){ console.error('Failed to load enrollment form',err); });
+  var tries=0;
+  function load(){
+    tries++;
+    /* clean URL avoids the .html -> clean 308 redirect round-trip */
+    return fetch('/partials/enroll-modal').then(function(r){
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      return r.text();
+    }).then(function(html){
+      if(document.getElementById('enrollModal')) return;
+      var wrap=document.createElement('div'); wrap.innerHTML=html;
+      var el=wrap.querySelector('#enrollModal');
+      if(!el) throw new Error('enrollment form markup missing');
+      document.body.appendChild(el);
+      _nestWireEnrollFormListeners();
+    }).catch(function(err){
+      if(tries<3) return new Promise(function(res){ setTimeout(res,700*tries); }).then(load);
+      throw err;
+    });
+  }
+  /* on failure, clear the cached promise so the next click tries again instead of staying dead */
+  _nestModalLoading=load().catch(function(err){ _nestModalLoading=null; throw err; });
   return _nestModalLoading;
 }
+/* preload the form in the background so the first click opens it instantly */
+(function(){
+  function pre(){ _nestEnsureModal().catch(function(){}); }
+  function idle(){ if('requestIdleCallback' in window) requestIdleCallback(pre,{timeout:4000}); else setTimeout(pre,1500); }
+  if(document.readyState==='complete') idle(); else window.addEventListener('load',idle);
+})();
 function openEnrollModal(){
-  _nestEnsureModal().then(function(){
+  var _de=document.documentElement; _de.style.cursor='progress';
+  _nestEnsureModal().catch(function(err){
+    _de.style.cursor='';
+    console.error('Failed to load enrollment form',err);
+    if(typeof gtag==='function') gtag('event','enroll_form_load_error',{event_category:'enrollment',event_label:String(err&&err.message||err)});
+    if(confirm('Sorry, the enrollment form could not load (please check your internet connection).\n\nPress OK to message us on WhatsApp instead, or Cancel to try again.')){
+      window.open('https://wa.me/923156289892?text='+encodeURIComponent('Hi NEST, I would like to enroll my child / book an assessment.'),'_blank');
+    }
+    return false;
+  }).then(function(ok){
+    if(ok===false) return;
+    _de.style.cursor='';
     document.getElementById('enrollModal').classList.add('open');
     window._nestFormOpenedAt=Date.now();
     document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden';document.documentElement.classList.add('nest-modal-open');
@@ -1587,6 +1640,7 @@ function resetEnrollForm(){
   var _sb=document.getElementById('btnSubmit'); if(_sb){ _sb.disabled=false; _sb.style.opacity=''; _sb.style.pointerEvents=''; }
   goToStep(1);
 }
+if(window._nestEnrollQueued){ window._nestEnrollQueued=0; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ openEnrollModal(); }); else setTimeout(openEnrollModal,0); }
 function closeEnrollModal(){
   if(window._nestResetTimer){ clearTimeout(window._nestResetTimer); window._nestResetTimer=null; }
   document.getElementById('enrollModal').classList.remove('open');
